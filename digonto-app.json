@@ -1,7 +1,7 @@
 {
   "slug": "digonto-slides",
   "name": "Digonto Slides",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "comment": "Presentations with themes and layouts - opens and saves PowerPoint (.pptx), exports PDF, presenter view",
   "entry": "digonto_slides.py",
   "files": [
