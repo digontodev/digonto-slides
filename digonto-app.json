@@ -1,0 +1,40 @@
+{
+  "slug": "digonto-slides",
+  "name": "Digonto Slides",
+  "version": "1.0.0",
+  "comment": "Presentations with themes and layouts - opens and saves PowerPoint (.pptx), exports PDF, presenter view",
+  "entry": "digonto_slides.py",
+  "files": [
+    "digonto_slides.py",
+    "slideskit",
+    "digonto_ui.py",
+    "digonto_frame.py",
+    "assets",
+    "requirements.txt",
+    "README.txt"
+  ],
+  "requirements": "requirements.txt",
+  "check": "import PySide6.QtWidgets, PySide6.QtSvg; import pptx, lxml.etree, PIL.Image; import slideskit.pptx_io, slideskit.render",
+  "needs_tk": false,
+  "apt": [
+    "libxcb-cursor0"
+  ],
+  "macos_min": 11,
+  "categories": "Office;Presentation;",
+  "keywords": "presentation;slides;powerpoint;pptx;keynote;impress;slideshow;present;",
+  "wm_class": "digonto-slides",
+  "mime": [
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+  ],
+  "legacy": {
+    "linux": [],
+    "darwin": [],
+    "windows": []
+  },
+  "extensions": [
+    ".pptx"
+  ],
+  "uti": [
+    "org.openxmlformats.presentationml.presentation"
+  ]
+}
