@@ -1,5 +1,11 @@
 """Digonto Slides - make presentations; opens and saves PowerPoint (.pptx), exports PDF, presents with a presenter
 view on a second screen. Fully offline."""
+try:
+    from digonto_i18n import tr as _t
+except ImportError:  # pragma: no cover
+    def _t(s):
+        return s
+
 import json
 import os
 import sys
@@ -261,7 +267,7 @@ class Show(QWidget):
         self.win = win
         self.i = start
         self.black = False
-        self.setWindowTitle("Presentation")
+        self.setWindowTitle(_t("Presentation"))
         self.setStyleSheet("background: black;")
         self.setCursor(Qt.BlankCursor)
 
@@ -311,7 +317,7 @@ class Presenter(QWidget):
     def __init__(self, win, show):
         super().__init__()
         self.win, self.show_w = win, show
-        self.setWindowTitle("Presenter view")
+        self.setWindowTitle(_t("Presenter view"))
         self.t0 = time.monotonic()
         g = QHBoxLayout(self)
         left = QVBoxLayout()
@@ -332,7 +338,7 @@ class Presenter(QWidget):
         self.count = QLabel()
         self.count.setStyleSheet("font-size: 18px;")
         right.addWidget(self.count)
-        right.addWidget(QLabel("Next:"))
+        right.addWidget(QLabel(_t("Next:")))
         self.next = QLabel()
         self.next.setMinimumSize(300, 170)
         self.next.setAlignment(Qt.AlignTop)
@@ -343,7 +349,7 @@ class Presenter(QWidget):
             b.clicked.connect(lambda _c=False, dd=d: self.show_w.go(self.show_w.i + dd))
             row.addWidget(b)
         right.addLayout(row)
-        end = QPushButton("End the show")
+        end = QPushButton(_t("End the show"))
         end.clicked.connect(self.show_w.close_all)
         right.addWidget(end)
         right.addStretch(1)
@@ -364,7 +370,7 @@ class Presenter(QWidget):
             self.next.setPixmap(QPixmap.fromImage(render.slide_image(d, d.slides[i + 1], 400)).scaled(
                 self.next.width(), self.next.height(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
         else:
-            self.next.setText("(end)")
+            self.next.setText(_t("(end)"))
         self.notes.setText(d.slides[i].notes or "(no notes for this slide)")
         self.count.setText(f"Slide {i + 1} of {n}")
 
@@ -405,7 +411,7 @@ class Main(QMainWindow):
         self.canvas.changed.connect(self.edited)
         self.canvas.picked.connect(lambda _e: self.update_props())
         self.notes = QPlainTextEdit()
-        self.notes.setPlaceholderText("Speaker notes for this slide (only you see them while presenting)")
+        self.notes.setPlaceholderText(_t("Speaker notes for this slide (only you see them while presenting)"))
         self.notes.setMaximumHeight(110)
         self.notes.textChanged.connect(self._notes_changed)
         mid = QWidget()
@@ -413,7 +419,7 @@ class Main(QMainWindow):
         mv.setContentsMargins(0, 0, 0, 0)
         tools = QHBoxLayout()
         add = QToolButton()
-        add.setText("+ Slide")
+        add.setText(_t("+ Slide"))
         add.setPopupMode(QToolButton.InstantPopup)
         am = QMenu(add)
         for lay in LAYOUTS:
@@ -428,7 +434,7 @@ class Main(QMainWindow):
             b.clicked.connect(fn)
             tools.addWidget(b)
         shp = QToolButton()
-        shp.setText("◼  Shape")
+        shp.setText(_t("◼  Shape"))
         shp.setPopupMode(QToolButton.InstantPopup)
         sm = QMenu(shp)
         for label, kind in (("Box", "rect"), ("Rounded box", "rounded"), ("Circle / ellipse", "ellipse")):
@@ -436,7 +442,7 @@ class Main(QMainWindow):
         shp.setMenu(sm)
         tools.addWidget(shp)
         th = QToolButton()
-        th.setText("🎨  Theme")
+        th.setText(_t("🎨  Theme"))
         th.setPopupMode(QToolButton.InstantPopup)
         tm = QMenu(th)
         for name in model.THEMES:
@@ -444,9 +450,9 @@ class Main(QMainWindow):
         th.setMenu(tm)
         tools.addWidget(th)
         tools.addStretch(1)
-        pres = QPushButton("▶  Present")
+        pres = QPushButton(_t("▶  Present"))
         ui.primary(pres)
-        pres.setToolTip("Present from this slide (F5). With two screens the presenter view opens on yours.")
+        pres.setToolTip(_t("Present from this slide (F5). With two screens the presenter view opens on yours."))
         pres.clicked.connect(lambda: self.present(self.list.currentRow()))
         tools.addWidget(pres)
         mv.addLayout(tools)
@@ -498,13 +504,13 @@ class Main(QMainWindow):
         # slide
         sp = QWidget()
         sf = QFormLayout(sp)
-        self.bg_btn = QPushButton("Colour …")
+        self.bg_btn = QPushButton(_t("Colour …"))
         self.bg_btn.clicked.connect(self.pick_background)
         sf.addRow("Background", self.bg_btn)
-        bgi = QPushButton("Picture …")
+        bgi = QPushButton(_t("Picture …"))
         bgi.clicked.connect(self.pick_bg_image)
         sf.addRow("", bgi)
-        bgn = QPushButton("No picture")
+        bgn = QPushButton(_t("No picture"))
         bgn.clicked.connect(self.clear_bg_image)
         sf.addRow("", bgn)
         self.size_cb = QComboBox()
@@ -549,13 +555,13 @@ class Main(QMainWindow):
         self.f_valign.addItems(["top", "middle", "bottom"])
         self.f_valign.activated.connect(lambda _i: self.set_prop("valign", self.f_valign.currentText()))
         ef.addRow("Text at", self.f_valign)
-        self.c_text = QPushButton("Text colour …")
+        self.c_text = QPushButton(_t("Text colour …"))
         self.c_text.clicked.connect(lambda: self.pick_colour("color"))
         ef.addRow("", self.c_text)
-        self.c_fill = QPushButton("Fill …")
+        self.c_fill = QPushButton(_t("Fill …"))
         self.c_fill.clicked.connect(lambda: self.pick_colour("fill"))
         ef.addRow("", self.c_fill)
-        self.c_line = QPushButton("Line …")
+        self.c_line = QPushButton(_t("Line …"))
         self.c_line.clicked.connect(lambda: self.pick_colour("line"))
         ef.addRow("", self.c_line)
         self.f_linew = QDoubleSpinBox()
@@ -592,7 +598,7 @@ class Main(QMainWindow):
                 b.clicked.connect(fn)
                 ar.addWidget(b)
             ef.addRow(ar)
-        self.rep = QPushButton("Replace picture …")
+        self.rep = QPushButton(_t("Replace picture …"))
         self.rep.clicked.connect(self.replace_picture)
         ef.addRow(self.rep)
         self.pstack.addWidget(ep)
@@ -607,7 +613,7 @@ class Main(QMainWindow):
         sl = self.cur_slide()
         self.loading = True
         if e is None or sl is None or e not in sl.elements:
-            self.prop_title.setText("Slide")
+            self.prop_title.setText(_t("Slide"))
             self.pstack.setCurrentIndex(0)
             self.bg_btn.setIcon(colour_icon(sl.background if sl else ""))
             self.size_cb.setCurrentText(next((k for k, v in model.SIZES.items()
@@ -659,11 +665,11 @@ class Main(QMainWindow):
             return
         cur = getattr(e, key) or "#FFFFFF"
         m = QMenu(self)
-        m.addAction("No colour", lambda: self.set_prop(key, ""))
+        m.addAction(_t("No colour"), lambda: self.set_prop(key, ""))
         _b, title_c, text_c, accent, _f = self.deck.theme_colours()
         for c in (title_c, text_c, accent, "#FFFFFF", "#000000"):
             m.addAction(colour_icon(c), c, lambda c=c: self.set_prop(key, c))
-        m.addAction("Other colour …", lambda: self._other_colour(key, cur))
+        m.addAction(_t("Other colour …"), lambda: self._other_colour(key, cur))
         m.exec(self.cursor().pos())
         self.update_props()
 
@@ -683,7 +689,7 @@ class Main(QMainWindow):
             a.triggered.connect(fn)
             menu.addAction(a)
             return a
-        fm = mb.addMenu("File")
+        fm = mb.addMenu(_t("File"))
         act(fm, "New presentation", self.new_deck, "Ctrl+N")
         act(fm, "Open … (PowerPoint .pptx)", self.open_dialog, "Ctrl+O")
         act(fm, "Save", self.save, "Ctrl+S")
@@ -693,7 +699,7 @@ class Main(QMainWindow):
         act(fm, "Export slides as pictures (PNG) …", self.export_png)
         fm.addSeparator()
         act(fm, "Exit", self.close, "Ctrl+Q")
-        em = mb.addMenu("Edit")
+        em = mb.addMenu(_t("Edit"))
         act(em, "Undo", self.undo, "Ctrl+Z")
         act(em, "Redo", self.redo, "Ctrl+Y")
         em.addSeparator()
@@ -703,13 +709,13 @@ class Main(QMainWindow):
         act(em, "New slide", lambda: self.add_slide("Title and text"), "Ctrl+M")
         act(em, "Duplicate slide", self.duplicate_slide, "Ctrl+Shift+D")
         act(em, "Delete slide", self.delete_slide)
-        im = mb.addMenu("Insert")
+        im = mb.addMenu(_t("Insert"))
         act(im, "Text box", self.add_text, "Ctrl+Shift+T")
         act(im, "Picture …", self.add_picture, "Ctrl+Shift+P")
         act(im, "Box", lambda: self.add_shape("rect"))
         act(im, "Rounded box", lambda: self.add_shape("rounded"))
         act(im, "Circle / ellipse", lambda: self.add_shape("ellipse"))
-        sm = mb.addMenu("Present")
+        sm = mb.addMenu(_t("Present"))
         act(sm, "From the start", lambda: self.present(0), "F5")
         act(sm, "From this slide", lambda: self.present(self.list.currentRow()), "Shift+F5")
         ui.install_help_menu(self, APP_NAME, self.about)
@@ -745,7 +751,7 @@ class Main(QMainWindow):
     def open_dialog(self):
         if not self.maybe_save():
             return
-        f, _ = QFileDialog.getOpenFileName(self, "Open presentation", settings().value("dir", os.path.expanduser("~")),
+        f, _ = QFileDialog.getOpenFileName(self, _t("Open presentation"), settings().value("dir", os.path.expanduser("~")),
                                            "PowerPoint (*.pptx)")
         if f:
             self.open_path(f)
@@ -777,7 +783,7 @@ class Main(QMainWindow):
         self.canvas.finish_edit()
         path = self.path
         if as_new or not path:
-            path, _ = QFileDialog.getSaveFileName(self, "Save presentation",
+            path, _ = QFileDialog.getSaveFileName(self, _t("Save presentation"),
                                                   path or os.path.join(settings().value("dir", os.path.expanduser("~")),
                                                                        "Presentation.pptx"), "PowerPoint (*.pptx)")
             if not path:
@@ -808,12 +814,12 @@ class Main(QMainWindow):
     def export_pdf(self):
         self.canvas.finish_edit()
         base = os.path.splitext(self.path)[0] if self.path else os.path.join(os.path.expanduser("~"), "Presentation")
-        f, _ = QFileDialog.getSaveFileName(self, "Export as PDF", base + ".pdf", "PDF (*.pdf)")
+        f, _ = QFileDialog.getSaveFileName(self, _t("Export as PDF"), base + ".pdf", "PDF (*.pdf)")
         if f:
             render.export_pdf(self.deck, f)
 
     def export_png(self):
-        d = QFileDialog.getExistingDirectory(self, "Folder for the pictures", os.path.expanduser("~"))
+        d = QFileDialog.getExistingDirectory(self, _t("Folder for the pictures"), os.path.expanduser("~"))
         if not d:
             return
         for i, s in enumerate(self.deck.slides):
@@ -911,11 +917,11 @@ class Main(QMainWindow):
 
     def _list_menu(self, pos):
         m = QMenu(self)
-        sub = m.addMenu("New slide")
+        sub = m.addMenu(_t("New slide"))
         for lay in LAYOUTS:
             sub.addAction(lay, lambda lay=lay: self.add_slide(lay))
-        m.addAction("Duplicate slide", self.duplicate_slide)
-        m.addAction("Delete slide", self.delete_slide)
+        m.addAction(_t("Duplicate slide"), self.duplicate_slide)
+        m.addAction(_t("Delete slide"), self.delete_slide)
         m.exec(self.list.mapToGlobal(pos))
 
     def _notes_changed(self):
@@ -982,7 +988,7 @@ class Main(QMainWindow):
                                 align="center", valign="middle", size=H / 20))
 
     def add_picture(self):
-        f, _ = QFileDialog.getOpenFileName(self, "Picture", settings().value("picdir", os.path.expanduser("~")),
+        f, _ = QFileDialog.getOpenFileName(self, _t("Picture"), settings().value("picdir", os.path.expanduser("~")),
                                            "Pictures (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg)")
         if not f:
             return
@@ -1024,7 +1030,7 @@ class Main(QMainWindow):
         e = self.canvas.sel
         if e is None or e.kind != "image":
             return
-        f, _ = QFileDialog.getOpenFileName(self, "Picture", settings().value("picdir", os.path.expanduser("~")),
+        f, _ = QFileDialog.getOpenFileName(self, _t("Picture"), settings().value("picdir", os.path.expanduser("~")),
                                            "Pictures (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.svg)")
         if f:
             data = self._picture_bytes(f)
@@ -1083,7 +1089,7 @@ class Main(QMainWindow):
 
     def pick_bg_image(self):
         s = self.cur_slide()
-        f, _ = QFileDialog.getOpenFileName(self, "Background picture", os.path.expanduser("~"),
+        f, _ = QFileDialog.getOpenFileName(self, _t("Background picture"), os.path.expanduser("~"),
                                            "Pictures (*.png *.jpg *.jpeg *.webp)")
         if f and s is not None:
             self.snap()
